@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 env:
-  EXPECTED_BUILD: "2476539"
-  EXPECTED_VERSION: "20261123-174515"
+  EXPECTED_BUILD: "2693419"
+  EXPECTED_VERSION: "20261213-124319"
   ITCH_TARGET: ybwangrogger/rogue-white:html
 
 jobs:
