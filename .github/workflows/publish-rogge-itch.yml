@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ROGGE_COMMIT: d84d59f29e3b155d39e566e683f951c0e771497e
-  BUILD_VERSION: 20261213-222117
+  ROGGE_COMMIT: 5c9c0e679c5b7755c54c2f3da38edbaab9ba5fe7
+  BUILD_VERSION: 20261213-223004
   ITCH_TARGET: ybwangrogger/rogue-white:html
   GODOT_VERSION: 4.7.2
 
