@@ -13,10 +13,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ROGGE_COMMIT: 78284dea41dce26762d80cbbdcbb7f14a39dc501
-  BUILD_VERSION: 20261123-174515
+  ROGGE_COMMIT: 696a4ec7b2c3938a152a2ec9fd00f3f0eded23fe
+  BUILD_VERSION: 20261213-012519
   ITCH_TARGET: ybwangrogger/rogue-white:html
-  GODOT_VERSION: 4.7
+  GODOT_VERSION: 4.7.2
 
 jobs:
   release:
@@ -56,32 +56,32 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/rogge-godot
-            ~/.local/share/godot/export_templates/4.7.stable
-          key: rogge-godot-4.7-linux-0b1a6c54-web-9714459d
+            ~/.local/share/godot/export_templates/4.7.2.stable
+          key: rogge-godot-4.7.2-linux-cadd3204-web-f298490b
 
-      - name: Install official Godot 4.7 and matching Web template
+      - name: Install official Godot 4.7.2 and matching Web template
         if: steps.godot-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
-          base='https://github.com/godotengine/godot-builds/releases/download/4.7-stable'
-          mkdir -p "$RUNNER_TEMP/rogge-godot" "$HOME/.local/share/godot/export_templates/4.7.stable"
-          curl --fail --location --retry 3 "$base/Godot_v4.7-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
-          echo "0b1a6c54c2c619c12e169fe9241edda4b81080b519451cec2984bf0d2c6cb73c  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          base='https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable'
+          mkdir -p "$RUNNER_TEMP/rogge-godot" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/rogge-godot"
-          curl --fail --location --retry 3 "$base/Godot_v4.7-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
-          echo "9714459dc071907c0f3d5f17d608faf69e7cda21331fc5d39c4503ffa4e99eec  $RUNNER_TEMP/templates.tpz" | sha256sum --check
+          curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          echo "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  $RUNNER_TEMP/templates.tpz" | sha256sum --check
           unzip -q "$RUNNER_TEMP/templates.tpz" templates/version.txt templates/web_nothreads_release.zip -d "$RUNNER_TEMP/template-extract"
-          test "$(cat "$RUNNER_TEMP/template-extract/templates/version.txt")" = '4.7.stable'
-          cp "$RUNNER_TEMP/template-extract/templates/web_nothreads_release.zip" "$HOME/.local/share/godot/export_templates/4.7.stable/"
-          chmod +x "$RUNNER_TEMP/rogge-godot/Godot_v4.7-stable_linux.x86_64"
+          test "$(cat "$RUNNER_TEMP/template-extract/templates/version.txt")" = '4.7.2.stable'
+          cp "$RUNNER_TEMP/template-extract/templates/web_nothreads_release.zip" "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          chmod +x "$RUNNER_TEMP/rogge-godot/Godot_v4.7.2-stable_linux.x86_64"
           rm "$RUNNER_TEMP/templates.tpz"
 
       - name: Import and export browser build
         shell: bash
         run: |
           set -euo pipefail
-          godot_bin="$RUNNER_TEMP/rogge-godot/Godot_v4.7-stable_linux.x86_64"
+          godot_bin="$RUNNER_TEMP/rogge-godot/Godot_v4.7.2-stable_linux.x86_64"
           "$godot_bin" --version
           mkdir -p web-build release-evidence
           "$godot_bin" --headless --rendering-method gl_compatibility --audio-driver Dummy --path game --editor --import --quit > release-evidence/import-warmup.log 2>&1
@@ -94,7 +94,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import hashlib, json, os, re, subprocess, tempfile, zipfile
-          godot=Path(os.environ['RUNNER_TEMP'])/'rogge-godot/Godot_v4.7-stable_linux.x86_64'
+          godot=Path(os.environ['RUNNER_TEMP'])/'rogge-godot/Godot_v4.7.2-stable_linux.x86_64'
           pack=Path('web-build/index.pck').resolve()
           for stage in ['import','export']:
               log=Path('release-evidence/'+stage+'.log').read_text()
@@ -104,7 +104,7 @@ jobs:
           Path('release-evidence/localization-audit.json').write_text(audit.stdout)
           assert audit.returncode==0,audit.stderr
           checks=[]
-          for name in ["smoke_menu_layout","smoke_session_toolbar","smoke_equipment_badges","smoke_three_cards","smoke_codex_menu","smoke_localization","smoke_debug_menu","smoke_palette_cards","smoke_combat_balance","smoke_relic_weapons","smoke_arcane_weapons","smoke_star_chain","smoke_weather_lighting","smoke_winter","smoke_world_snow","smoke_environment_surface","smoke_surface_art","smoke_wind_trails","smoke_electric_grid","smoke_minefield","smoke_ice_spikes","smoke_airborne_feedback","smoke_stage_hazards","smoke_boss_control_guard","smoke_boss_rhythm","smoke_beasts","smoke_trials","smoke_wooden_trial","smoke_resource_bounds","smoke_hero_art","smoke_stage_monster_art","smoke_runtime_optimization","smoke_boss_facing","smoke_forge","smoke_forge_stats","smoke_forge_drag","smoke_light_thorn","smoke_ice_wave","smoke_draw_slash","smoke_ghost_dash","smoke_blood_vortex","smoke_crimson_set","smoke_dimension","smoke_toon_sets"]:
+          for name in ["smoke_menu_layout","smoke_session_toolbar","smoke_equipment_badges","smoke_three_cards","smoke_codex_menu","smoke_localization","smoke_debug_menu","smoke_palette_cards","smoke_combat_balance","smoke_relic_weapons","smoke_arcane_weapons","smoke_star_chain","smoke_weather_lighting","smoke_winter","smoke_world_snow","smoke_environment_surface","smoke_surface_art","smoke_wind_trails","smoke_electric_grid","smoke_minefield","smoke_ice_spikes","smoke_airborne_feedback","smoke_stage_hazards","smoke_boss_control_guard","smoke_boss_rhythm","smoke_beasts","smoke_trials","smoke_wooden_trial","smoke_resource_bounds","smoke_hero_art","smoke_stage_monster_art","smoke_runtime_optimization","smoke_boss_facing","smoke_forge","smoke_forge_stats","smoke_forge_drag","smoke_light_thorn","smoke_ice_wave","smoke_draw_slash","smoke_ghost_dash","smoke_blood_vortex","smoke_crimson_set","smoke_dimension","smoke_toon_sets","smoke_enemy_cues","smoke_tactical_enemies","smoke_elemental_attacks","smoke_first_boss_overlap","smoke_wind_duo","smoke_knight_boss","smoke_combat_feedback","smoke_status_numbers","smoke_hitstop","smoke_critical_glasses","smoke_skill_pairs","smoke_treasure_lottery","smoke_encounter_readability","smoke_draft_pacing"]:
               env=dict(os.environ,XDG_DATA_HOME=tempfile.mkdtemp(prefix='rogge-check-'))
               script='res://tools/'+name+'.gd'
               result=subprocess.run([str(godot),'--headless','--rendering-method','gl_compatibility','--audio-driver','Dummy','--main-pack',str(pack),'--script',script],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=240 if name=='smoke_codex_menu' else 100)
@@ -119,7 +119,7 @@ jobs:
           web=Path('web-build')
           manifest={p.name:{'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(web.iterdir()) if p.is_file()}
           for name in ['index.html','index.js','index.wasm','index.pck']:assert name in manifest
-          config=json.loads(re.search(r'const GODOT_CONFIG = (\{.*?\});',(web/'index.html').read_text()).group(1))
+          config=json.loads(re.search(r'const (?:GODOT_CONFIG|config) = (\{.*?\});',(web/'index.html').read_text()).group(1))
           for name,size in config['fileSizes'].items():assert manifest[name]['bytes']==size
           print('ROGGE_WEB_MANIFEST '+json.dumps(manifest),flush=True)
           Path('release-evidence/web-manifest.json').write_text(json.dumps(manifest,indent=2))
@@ -174,6 +174,6 @@ jobs:
             echo "Source: wyb969/Rogge@$ROGGE_COMMIT"
             echo "Updated channel: $ITCH_TARGET"
             echo 'Play: https://ybwangrogger.itch.io/rogue-white'
-            echo '44 exported-PCK checks passed. See evidence for existing shutdown warnings.'
+            echo '58 exported-PCK checks passed. See evidence for existing shutdown warnings.'
             echo 'Browser and physical-device play have not been verified by this workflow.'
           } >> "$GITHUB_STEP_SUMMARY"
